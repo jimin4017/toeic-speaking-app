@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>토익스피킹 학습 앱</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { 
+      --bg:#0f172a; 
+      --card:#111827; 
+      --muted:#94a3b8; 
+      --text:#e5e7eb; 
+      --accent:#22c55e; 
+      --danger:#ef4444; 
+      --border:#1f2937;
+      --gradient: linear-gradient(135deg, #22c55e, #16a34a, #059669);
+    }
+    * { box-sizing:border-box; }
+    body { 
+      margin:0; 
+      font-family:system-ui,-apple-system,Segoe UI,Roboto; 
+      color:var(--text); 
+      background:linear-gradient(180deg,#0b1022,#0a0f1e 35%,#0f172a); 
+      min-height:100vh;
+      overflow-x: hidden;
+    }
+    
+    /* 애니메이션 배경 */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.1;
+    }
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, var(--accent) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 20s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(30px, -30px) rotate(120deg); }
+      66% { transform: translate(-20px, 20px) rotate(240deg); }
+    }
+    
+    .container { 
+      max-width:1000px; 
+      margin:0 auto; 
+      padding:40px 20px; 
+      position: relative;
+      z-index: 1;
+    }
+    .header { 
+      text-align:center; 
+      margin-bottom:60px; 
+    }
+    .title { 
+      font-size:clamp(36px, 8vw, 64px);
+      font-weight:900; 
+      margin:0 0 16px; 
+      background:var(--gradient);
+      -webkit-background-clip:text; 
+      -webkit-text-fill-color:transparent; 
+      background-clip:text;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.3)); }
+      to { filter: drop-shadow(0 0 30px rgba(34, 197, 94, 0.6)); }
+    }
+    .subtitle { 
+      font-size:clamp(16px, 4vw, 20px);
+      color:var(--muted); 
+      margin:0 0 20px;
+      animation: fadeInUp 1s ease-out 0.5s both;
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      text-align: center;
+      animation: fadeInUp 1s ease-out 0.8s both;
+    }
+    .stat-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+    }
+    .stat-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    
+    .menu-grid { 
+      display:grid; 
+      gap:24px; 
+      margin-bottom:40px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    .menu-item { 
+      background:rgba(17,24,39,.8); 
+      border:1px solid var(--border); 
+      border-radius:24px; 
+      padding:32px; 
+      text-decoration:none; 
+      color:var(--text); 
+      transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter:blur(12px);
+      position: relative;
+      overflow: hidden;
+    }
+    .menu-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.1), transparent);
+      transition: left 0.6s;
+    }
+    .menu-item:hover::before {
+      left: 100%;
+    }
+    .menu-item:hover { 
+      transform:translateY(-8px) scale(1.02);
+      border-color:var(--accent); 
+      box-shadow:0 20px 40px rgba(34,197,94,0.15);
+    }
+    .menu-item.active { 
+      border-color:var(--accent); 
+      background:rgba(34,197,94,0.1);
+      box-shadow:0 10px 30px rgba(34,197,94,0.2);
+    }
+    .menu-item.coming-soon {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .menu-item.coming-soon:hover {
+      transform: none;
+      border-color: var(--border);
+      box-shadow: none;
+    }
+    .menu-icon { 
+      font-size:48px; 
+      margin-bottom:16px; 
+      display:block;
+      transition: transform 0.3s ease;
+    }
+    .menu-item:hover .menu-icon {
+      transform: scale(1.1);
+    }
+    .menu-title { 
+      font-size:24px; 
+      font-weight:700; 
+      margin:0 0 8px; 
+    }
+    .menu-desc { 
+      color:var(--muted); 
+      margin:0; 
+      line-height:1.6;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--gradient);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .badge.coming-soon {
+      background: linear-gradient(135deg, #6b7280, #4b5563);
+    }
+    
+    .feature-list { 
+      background:rgba(17,24,39,.8); 
+      border:1px solid var(--border); 
+      border-radius:24px; 
+      padding:40px; 
+      backdrop-filter:blur(12px);
+      animation: fadeInUp 1s ease-out 1.2s both;
+    }
+    .feature-title { 
+      font-size:24px; 
+      font-weight:600; 
+      margin:0 0 30px; 
+      color:var(--accent);
+      text-align: center;
+    }
+    .feature-grid { 
+      display:grid; 
+      gap:20px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    .feature-item { 
+      display:flex; 
+      align-items:center; 
+      gap:16px;
+      padding: 16px;
+      border-radius: 12px;
+      transition: background 0.3s ease;
+    }
+    .feature-item:hover {
+      background: rgba(34, 197, 94, 0.05);
+    }
+    .feature-icon { 
+      font-size:24px; 
+      color:var(--accent);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(34, 197, 94, 0.1);
+      border-radius: 10px;
+    }
+    .feature-text { 
+      color:var(--muted); 
+      margin:0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    
+    .quick-start {
+      background: var(--gradient);
+      border: none;
+      color: white;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 20px auto;
+      display: block;
+      text-decoration: none;
+      text-align: center;
+      max-width: 300px;
+    }
+    .quick-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3);
+    }
+    
+    .footer { 
+      text-align:center; 
+      margin-top:60px; 
+      color:var(--muted); 
+      font-size:14px;
+      animation: fadeInUp 1s ease-out 1.5s both;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @media (max-width:768px) {
+      .container { padding:20px 16px; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .stats { gap: 20px; }
+      .stat-number { font-size: 24px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .menu-item { padding: 24px; }
+      .menu-icon { font-size: 36px; }
+      .menu-title { font-size: 20px; }
+    }
+    
+    /* 로딩 애니메이션 */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(34, 197, 94, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--accent);
+      animation: spin 1s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animation"></div>
+  
+  <div class="container">
+    <div class="header">
+      <h1 class="title">토익스피킹 학습 앱</h1>
+      <p class="subtitle">AI 기반 발음 평가로 완벽한 영어 스피킹을 만들어보세요</p>
+      
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-number" id="totalWords">0</span>
+          <span class="stat-label">학습 단어</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="testCount">0</span>
+          <span class="stat-label">테스트 완료</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="avgScore">0%</span>
+          <span class="stat-label">평균 정확도</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <a href="vocabulary.html" class="menu-item active">
+        <span class="menu-icon">📚</span>
+        <div class="menu-title">어휘 연습</div>
+        <div class="menu-desc">영어 단어와 문장을 입력하고 실시간 발음 테스트를 통해 정확도를 평가받으세요. AI가 당신의 발음을 분석하고 개선점을 제시합니다.</div>
+        <span class="badge">바로 시작</span>
+      </a>
+      
+      <a href="pronunciation.html" class="menu-item">
+        <span class="menu-icon">🎤</span>
+        <div class="menu-title">발음 연습</div>
+        <div class="menu-desc">토익스피킹 시험에 특화된 발음 연습 기능입니다. 실제 시험과 동일한 환경에서 연습할 수 있습니다.</div>
+        <span class="badge">준비 중</span>
+      </a>
+      
+      <div class="menu-item coming-soon">
+        <span class="menu-icon">📊</span>
+        <div class="menu-title">학습 통계</div>
+        <div class="menu-desc">발음 테스트 결과와 학습 진행 상황을 상세한 차트로 확인하세요. 주간/월간 학습 패턴을 분석합니다.</div>
+        <span class="badge coming-soon">준비 중</span>
+      </div>
+      
+      <div class="menu-item coming-soon">
+        <span class="menu-icon">🏆</span>
+        <div class="menu-title">도전 모드</div>
+        <div class="menu-desc">시간 제한이 있는 발음 테스트로 실전 감각을 키우세요. 점수 시스템과 리더보드로 경쟁의 재미를 느껴보세요.</div>
+        <span class="badge coming-soon">준비 중</span>
+      </div>
+      
+      <div class="menu-item coming-soon">
+        <span class="menu-icon">🎯</span>
+        <div class="menu-title">토익스피킹 모의고사</div>
+        <div class="menu-desc">실제 토익스피킹 시험과 동일한 형식의 모의고사로 실전 연습을 해보세요.</div>
+        <span class="badge coming-soon">준비 중</span>
+      </div>
+    </div>
+
+    <a href="vocabulary.html" class="quick-start">
+      🚀 지금 바로 시작하기
+    </a>
+
+    <div class="feature-list">
+      <h3 class="feature-title">✨ 주요 기능</h3>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <span class="feature-icon">🎯</span>
+          <p class="feature-text">영국, 미국, 호주 3개 국가의 음성으로 모범 발음 듣기</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🎵</span>
+          <p class="feature-text">실시간 음성 녹음 및 재생으로 자신의 발음 확인</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📈</span>
+          <p class="feature-text">AI 기반 발음 정확도 실시간 평가 및 시각적 피드백</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">💾</span>
+          <p class="feature-text">좋은 점수는 자동 저장, 언제든 다시 확인 가능</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">⚡</span>
+          <p class="feature-text">속도 조절로 천천히 듣고 연습하기</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🔄</span>
+          <p class="feature-text">자동 번역 기능으로 한국어 해석 확인</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">🔒</span>
+          <p class="feature-text">스마트한 마이크 권한 관리 - 한 번 허용하면 계속 사용</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📱</span>
+          <p class="feature-text">모바일 친화적 디자인으로 언제 어디서나 연습</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>🎓 토익스피킹 학습을 위한 맞춤형 발음 연습 앱</p>
+      <p>💾 브라우저에 자동 저장되어 언제든 연습할 수 있습니다</p>
+      <p style="margin-top: 20px; font-size: 12px; opacity: 0.7;">
+        Made with ❤️ for TOEIC Speaking learners
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 통계 데이터 로드
+    function loadStats() {
+      try {
+        const items = JSON.parse(localStorage.getItem('toeic_speaking_items_v1') || '[]');
+        const results = JSON.parse(localStorage.getItem('toeic_speaking_results_v1') || '{}');
+        
+        document.getElementById('totalWords').textContent = items.length;
+        document.getElementById('testCount').textContent = Object.keys(results).length;
+        
+        if (Object.keys(results).length > 0) {
+          const scores = Object.values(results).map(r => r.accuracy * 100);
+          const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+          document.getElementById('avgScore').textContent = Math.round(avgScore) + '%';
+        }
+      } catch (e) {
+        console.log('통계 로드 실패:', e);
+      }
+    }
+
+    // 메뉴 아이템 클릭 이벤트
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (item.classList.contains('coming-soon')) {
+          e.preventDefault();
+          showComingSoonMessage();
+        }
+      });
+    });
+
+    function showComingSoonMessage() {
+      const messages = [
+        '준비 중인 기능입니다! 곧 업데이트될 예정입니다 🚀',
+        '열심히 개발 중입니다. 조금만 기다려주세요! 💪',
+        '곧 멋진 기능으로 찾아뵙겠습니다! ⭐',
+        '개발팀이 밤낮으로 작업 중입니다! 🌙'
+      ];
+      const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+      alert(randomMessage);
+    }
+
+    // 페이지 로드 시 애니메이션
+    window.addEventListener('load', () => {
+      loadStats();
+      
+      // 통계 숫자 애니메이션
+      animateNumbers();
+      
+      // 메뉴 아이템 애니메이션
+      const items = document.querySelectorAll('.menu-item, .feature-list');
+      items.forEach((item, index) => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+          item.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+          item.style.opacity = '1';
+          item.style.transform = 'translateY(0)';
+        }, index * 150);
+      });
+    });
+
+    function animateNumbers() {
+      const numbers = document.querySelectorAll('.stat-number');
+      numbers.forEach(number => {
+        const finalValue = number.textContent;
+        const isPercentage = finalValue.includes('%');
+        const finalNum = parseInt(finalValue.replace(/[^\d]/g, ''));
+        
+        if (finalNum > 0) {
+          let current = 0;
+          const increment = finalNum / 30;
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= finalNum) {
+              current = finalNum;
+              clearInterval(timer);
+            }
+            number.textContent = Math.floor(current) + (isPercentage ? '%' : '');
+          }, 50);
+        }
+      });
+    }
+
+    // 스크롤 애니메이션
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // 관찰할 요소들
+    document.querySelectorAll('.menu-item, .feature-item').forEach(item => {
+      observer.observe(item);
+    });
+  </script>
+</body>
+</html>
+

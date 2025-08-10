@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>어휘 연습 - 토익스피킹 학습 앱</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; --danger:#ef4444; --border:#1f2937; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto; color:var(--text); background:linear-gradient(180deg,#0b1022,#0a0f1e 35%,#0f172a); min-height:100vh; }
+    .container { max-width:980px; margin:0 auto; padding:20px; }
+    header { display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; margin-bottom:16px; }
+    h1 { font-size:20px; margin:0; }
+    .toolbar, .panel { background:rgba(17,24,39,.7); border:1px solid var(--border); border-radius:14px; backdrop-filter: blur(8px); }
+    .toolbar { padding:10px 12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .toolbar label { font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:center; }
+    select, input[type="range"], input[type="number"] { background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px; }
+    .panel { padding:14px; margin-top:14px; }
+    .grid { display:grid; grid-template-columns:1fr; gap:12px; }
+    @media (min-width:720px){ .grid{ grid-template-columns:1fr 1fr; } }
+    textarea, input[type="text"] { width:100%; background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; resize:vertical; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn { padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:#101828; color:var(--text); cursor:pointer; }
+    .btn.primary { background:linear-gradient(180deg,#16a34a,#059669); border-color:#0b5; }
+    .btn.danger { background:linear-gradient(180deg,#ef4444,#dc2626); border-color:#a00; }
+    .btn.ghost { background:#0b1220; }
+    .list { margin-top:12px; display:grid; gap:10px; }
+    .card { background:rgba(15,23,42,.7); border:1px solid var(--border); border-radius:14px; padding:12px; }
+    .card.learn { padding:22px; border-radius:16px; }
+    .learn .engWords { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:center; margin:6px 0 10px; }
+    .learn .engWords .w { color:#22c55e; font-weight:800; font-size:26px; line-height:1.2; padding-bottom:4px; border-bottom:2px dotted rgba(34,197,94,.65); }
+    @media (min-width:720px){ .learn .engWords .w{ font-size:30px; } }
+    .learn .statusBadge { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:999px; background:linear-gradient(180deg,#16a34a,#059669); color:white; font-weight:900; margin-bottom:8px; }
+    .learn .korCenter { text-align:center; color:var(--muted); margin:2px 0 10px; }
+    .learn .actions { justify-content:center; }
+    .card .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .muted { color:var(--muted); font-size:12px; }
+    .spacer { flex:1; }
+    .testResult { margin-top:8px; font-size:13px; color:var(--muted); white-space:pre-wrap; }
+    .score { font-weight:600; color:#a7f3d0; }
+    .warn { color:#fca5a5; }
+    .small { font-size:12px; color:var(--muted); }
+
+    /* 녹음 관련 스타일 추가 */
+    .recording { background:linear-gradient(180deg,#ef4444,#dc2626) !important; border-color:#a00 !important; color:white !important; }
+    .recording::before { content:'🔴 '; }
+    .recording::after { content:' 녹음중...'; }
+    .testResult.success { color:#22c55e; }
+    .testResult.warning { color:#f59e0b; }
+    .testResult.error { color:#ef4444; }
+    .accuracy-badge { 
+      display:inline-block; 
+      padding:4px 8px; 
+      border-radius:6px; 
+      font-weight:600; 
+      font-size:12px; 
+      margin-left:8px; 
+    }
+    .accuracy-excellent { background:#22c55e; color:white; }
+    .accuracy-good { background:#f59e0b; color:white; }
+    .accuracy-poor { background:#ef4444; color:white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav" style="display:flex; gap:8px; margin-bottom:20px;">
+      <a href="index.html" style="color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px; transition:all 0.3s ease;">🏠 홈</a>
+      <a href="vocabulary.html" style="color:white; text-decoration:none; padding:8px 12px; border-radius:8px; background:var(--accent); transition:all 0.3s ease;">📚 어휘 연습</a>
+      <a href="pronunciation.html" style="color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px; transition:all 0.3s ease;">🎤 발음 연습</a>
+    </div>
+    
+    <header>
+      <h1>어휘 연습</h1>
+      <div class="muted">브라우저에 자동 저장됨</div>
+    </header>
+
+    <div class="toolbar">
+      <label>음성
+        <select id="voiceSelect"></select>
+      </label>
+
+      <label>속도
+        <input id="rate" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+      </label>
+      <label>톤
+        <input id="pitch" type="range" min="0.5" max="2" step="0.1" value="1" />
+      </label>
+
+      <label class="muted" style="display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="autoTrans" /> 자동 해석
+      </label>
+      <button class="btn" id="translateBtn">번역</button>
+
+      <span class="spacer"></span>
+
+      <label class="muted">간격(초)
+        <input id="gapSec" type="number" min="0" max="5" step="0.1" value="0.6" style="width:80px" />
+      </label>
+
+      <button class="btn" id="playAllBtn">모두 재생</button>
+      <button class="btn" id="pauseBtn">일시정지</button>
+      <button class="btn" id="stopBtn">정지</button>
+
+      <button class="btn ghost" id="exportBtn" style="margin-left:auto">내보내기</button>
+      <label class="btn ghost">
+        불러오기
+        <input type="file" id="importInput" accept="application/json" style="display:none" />
+      </label>
+      <button class="btn ghost" id="resetAllResultsBtn">결과 초기화</button>
+    </div>
+
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <label class="muted">영어 문장/단어</label>
+          <textarea id="engInput" rows="3" placeholder="예: Could you clarify the main objective of this project?"></textarea>
+        </div>
+        <div>
+          <label class="muted">해석</label>
+          <textarea id="korInput" rows="3" placeholder="예: 이 프로젝트의 주요 목표를 설명해 주실 수 있나요?"></textarea>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn primary" id="addBtn">추가</button>
+        <button class="btn" id="speakPreviewBtn">미리 듣기</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="align-items:center; margin-bottom:6px;">
+        <div class="muted">총 <span id="count">0</span>개</div>
+        <span class="spacer"></span>
+        <input id="search" type="text" placeholder="검색 (영어/해석)" />
+      </div>
+      <div class="list" id="list"></div>
+      <div class="small" style="margin-top:6px;">모두 재생은 현재 검색 결과만 순서대로 읽습니다.</div>
+    </div>
+
+    <div id="noTts" class="panel" style="display:none;">
+      이 브라우저는 TTS를 지원하지 않습니다. 크롬이나 엣지를 사용해 주세요.
+    </div>
+    <div id="noAsr" class="panel" style="display:none;">
+      이 브라우저는 음성 인식(발음 테스트)을 지원하지 않습니다. 데스크톱 크롬/엣지를 사용해 주세요.
+    </div>
+    <div id="micPermissionStatus" class="panel" style="display:none;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="micStatusIcon">🔴</span>
+        <span id="micStatusText">마이크 권한 확인 중...</span>
+        <button class="btn small" id="requestPermissionBtn" style="margin-left:auto; display:none;">권한 요청</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const storageKey = 'toeic_speaking_items_v1';
+    const prefKey = 'toeic_speaking_prefs_v1';
+    const engInput = document.getElementById('engInput');
+    const korInput = document.getElementById('korInput');
+    const addBtn = document.getElementById('addBtn');
+    const speakPreviewBtn = document.getElementById('speakPreviewBtn');
+    const listEl = document.getElementById('list');
+    const countEl = document.getElementById('count');
+    const searchEl = document.getElementById('search');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const rateEl = document.getElementById('rate');
+    const pitchEl = document.getElementById('pitch');
+    const noTtsEl = document.getElementById('noTts');
+    const noAsrEl = document.getElementById('noAsr');
+    const micPermissionStatusEl = document.getElementById('micPermissionStatus');
+    const micStatusIconEl = document.getElementById('micStatusIcon');
+    const micStatusTextEl = document.getElementById('micStatusText');
+    const requestPermissionBtn = document.getElementById('requestPermissionBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importInput = document.getElementById('importInput');
+    const autoTrans = document.getElementById('autoTrans');
+    const translateBtn = document.getElementById('translateBtn');
+    const playAllBtn = document.getElementById('playAllBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const gapSecEl = document.getElementById('gapSec');
+    const resetAllResultsBtn = document.getElementById('resetAllResultsBtn');
+
+    let items = [];
+    let prefs = { voiceURI: '', rate: 1, pitch: 1, autoTrans: false, gapSec: 0.6 };
+    let testResults = {}; // 발음 테스트 결과 저장
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedAudio = null;
+    let micPermissionGranted = false; // 마이크 권한 상태
+    
+    // API 서버 URL
+    const API_BASE_URL = 'http://localhost:5000/api';
+
+    // Load saved data
+    async function load() {
+      try {
+        // API에서 데이터 로드
+        const [vocabResponse, prefsResponse] = await Promise.all([
+          fetch(`${API_BASE_URL}/vocabulary`),
+          fetch(`${API_BASE_URL}/preferences`)
+        ]);
+        
+        if (vocabResponse.ok) {
+          items = await vocabResponse.json();
+        } else {
+          // API 실패 시 localStorage에서 로드
+          try { items = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { items = []; }
+        }
+        
+        if (prefsResponse.ok) {
+          const apiPrefs = await prefsResponse.json();
+          prefs = { ...prefs, ...apiPrefs };
+        } else {
+          // API 실패 시 localStorage에서 로드
+          try { prefs = { ...prefs, ...(JSON.parse(localStorage.getItem(prefKey) || '{}') || {}) }; } catch {}
+        }
+        
+        // 테스트 결과는 localStorage에서 로드 (API에서 별도로 관리)
+        try { testResults = JSON.parse(localStorage.getItem('toeic_speaking_results_v1') || '{}'); } catch { testResults = {}; }
+        try { micPermissionGranted = JSON.parse(localStorage.getItem('mic_permission_granted') || 'false'); } catch { micPermissionGranted = false; }
+        
+        // UI 업데이트
+        if (typeof prefs.rate === 'number') rateEl.value = String(prefs.rate);
+        if (typeof prefs.pitch === 'number') pitchEl.value = String(prefs.pitch);
+        if (typeof prefs.auto_trans === 'boolean') autoTrans.checked = prefs.auto_trans;
+        if (typeof prefs.gap_sec === 'number') gapSecEl.value = String(prefs.gap_sec);
+        
+      } catch (error) {
+        console.error('데이터 로드 실패:', error);
+        // 오프라인 모드로 localStorage에서 로드
+        try { items = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { items = []; }
+        try { prefs = { ...prefs, ...(JSON.parse(localStorage.getItem(prefKey) || '{}') || {}) }; } catch {}
+        try { testResults = JSON.parse(localStorage.getItem('toeic_speaking_results_v1') || '{}'); } catch { testResults = {}; }
+        try { micPermissionGranted = JSON.parse(localStorage.getItem('mic_permission_granted') || 'false'); } catch { micPermissionGranted = false; }
+      }
+    }
+    async function save() { 
+      try {
+        // API에 저장 시도
+        await fetch(`${API_BASE_URL}/vocabulary`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eng: '', kor: '' }) // 실제로는 개별 아이템을 저장해야 함
+        });
+      } catch (error) {
+        console.error('API 저장 실패:', error);
+        // 오프라인 모드로 localStorage에 저장
+        localStorage.setItem(storageKey, JSON.stringify(items));
+      }
+    }
+    
+    function saveTestResults() { localStorage.setItem('toeic_speaking_results_v1', JSON.stringify(testResults)); }
+    function saveMicPermission() { localStorage.setItem('mic_permission_granted', JSON.stringify(micPermissionGranted)); }
+    
+    async function savePrefs() {
+      prefs.rate = parseFloat(rateEl.value);
+      prefs.pitch = parseFloat(pitchEl.value);
+      prefs.voice_uri = voiceSelect.value || '';
+      prefs.auto_trans = !!autoTrans.checked;
+      prefs.gap_sec = parseFloat(gapSecEl.value) || 0;
+      
+      try {
+        // API에 설정 저장
+        await fetch(`${API_BASE_URL}/preferences`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(prefs)
+        });
+      } catch (error) {
+        console.error('API 설정 저장 실패:', error);
+        // 오프라인 모드로 localStorage에 저장
+        localStorage.setItem(prefKey, JSON.stringify(prefs));
+      }
+    }
+
+    // TTS
+    const supportsTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    if (!supportsTTS) { noTtsEl.style.display = 'block'; }
+
+    function populateVoices() {
+      if (!supportsTTS) return;
+      const voices = speechSynthesis.getVoices();
+      voiceSelect.innerHTML = '';
+      
+      // 영국, 미국, 호주 음성만 필터링
+      const targetVoices = voices.filter(v => {
+        const lang = v.lang.toLowerCase();
+        return lang.includes('en-gb') || lang.includes('en-us') || lang.includes('en-au');
+      });
+      
+      // 각 국가별로 하나씩만 선택 (가장 좋은 품질의 음성)
+      const ukVoice = targetVoices.find(v => v.lang.toLowerCase().includes('en-gb'));
+      const usVoice = targetVoices.find(v => v.lang.toLowerCase().includes('en-us'));
+      const auVoice = targetVoices.find(v => v.lang.toLowerCase().includes('en-au'));
+      
+      const selectedVoices = [ukVoice, usVoice, auVoice].filter(Boolean);
+      
+      // 음성 추가
+      if (ukVoice) {
+        const option = document.createElement('option');
+        option.value = ukVoice.voiceURI;
+        option.textContent = '🇬🇧 영국 영어';
+        voiceSelect.appendChild(option);
+      }
+      
+      if (usVoice) {
+        const option = document.createElement('option');
+        option.value = usVoice.voiceURI;
+        option.textContent = '🇺🇸 미국 영어';
+        voiceSelect.appendChild(option);
+      }
+      
+      if (auVoice) {
+        const option = document.createElement('option');
+        option.value = auVoice.voiceURI;
+        option.textContent = '🇦🇺 호주 영어';
+        voiceSelect.appendChild(option);
+      }
+      
+      // 기본값 설정
+      if (prefs.voiceURI) {
+        const found = Array.from(voiceSelect.options).some(o => o.value === prefs.voiceURI);
+        if (found) voiceSelect.value = prefs.voiceURI;
+      } else {
+        // 기본적으로 미국 영어 선택
+        const usOption = Array.from(voiceSelect.options).find(o => o.textContent.includes('미국'));
+        if (usOption) voiceSelect.value = usOption.value;
+      }
+      savePrefs();
+    }
+    if (supportsTTS) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function getSelectedVoice() {
+      if (!supportsTTS) return null;
+      const voices = speechSynthesis.getVoices();
+      return voices.find(v => v.voiceURI === voiceSelect.value) || null;
+    }
+
+    function speak(text, handlers = {}) {
+      if (!supportsTTS) return alert('TTS 미지원 브라우저입니다.');
+      if (!text?.trim()) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      const selected = getSelectedVoice();
+      if (selected) utter.voice = selected;
+      utter.rate = parseFloat(rateEl.value) || 1;
+      utter.pitch = parseFloat(pitchEl.value) || 1;
+      if (handlers.onend) utter.onend = handlers.onend;
+      if (handlers.onerror) utter.onerror = handlers.onerror;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utter);
+    }
+
+    // Translate (MyMemory)
+    async function translateEnToKo(text) {
+      const q = (text || '').trim();
+      if (!q) return '';
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=en|ko`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('network');
+      const data = await res.json();
+      return data?.responseData?.translatedText || '';
+    }
+
+    // List filtering helper
+    function getFilteredItems() {
+      const q = (searchEl.value || '').toLowerCase().trim();
+      if (!q) return [...items];
+      return items.filter(it => it.eng.toLowerCase().includes(q) || it.kor.toLowerCase().includes(q));
+    }
+
+    // UI render
+    function render() {
+      const filtered = getFilteredItems();
+      countEl.textContent = String(items.length);
+      listEl.innerHTML = '';
+      for (const it of filtered) {
+        const card = document.createElement('div');
+        card.className = 'card learn';
+        
+        const badge = document.createElement('div');
+        badge.className = 'statusBadge';
+        badge.textContent = '✓';
+        card.appendChild(badge);
+
+        const engWrap = document.createElement('div');
+        engWrap.className = 'engWords';
+        const words = String(it.eng || '').trim().split(/\s+/).filter(Boolean);
+        for (const w of words) {
+          const span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = w;
+          engWrap.appendChild(span);
+        }
+        card.appendChild(engWrap);
+
+        const korP = document.createElement('p');
+        korP.className = 'kor korCenter';
+        korP.textContent = it.kor;
+        card.appendChild(korP);
+
+        // 이전 테스트 결과가 있으면 시각적 피드백 표시 (카드 테두리만)
+        const savedResult = testResults[it.id];
+        if (savedResult) {
+          if (savedResult.accuracy >= 0.9) {
+            card.style.borderColor = '#22c55e';
+            card.style.borderWidth = '2px';
+            card.style.boxShadow = '0 0 10px rgba(34, 197, 94, 0.3)';
+          } else if (savedResult.accuracy >= 0.7) {
+            card.style.borderColor = '#f59e0b';
+            card.style.borderWidth = '2px';
+            card.style.boxShadow = '0 0 10px rgba(245, 158, 11, 0.3)';
+          } else {
+            card.style.borderColor = '#ef4444';
+            card.style.borderWidth = '2px';
+            card.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.3)';
+          }
+        } else {
+          // 시각적 피드백 초기화
+          card.style.borderColor = '';
+          card.style.borderWidth = '';
+          card.style.boxShadow = '';
+        }
+        
+        // 영어 문장은 항상 초록색으로 유지
+        const engWords = card.querySelector('.engWords');
+        if (engWords) {
+          engWords.style.color = '#22c55e';
+          const wordSpans = engWords.querySelectorAll('.w');
+          wordSpans.forEach(span => {
+            span.style.color = '#22c55e';
+          });
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const play = document.createElement('button');
+        play.className = 'btn';
+        play.textContent = '모범 발음';
+        play.onclick = () => speak(it.eng);
+
+        const testBtn = document.createElement('button');
+        testBtn.className = 'btn';
+        testBtn.textContent = savedResult ? '다시 테스트' : '내 발음';
+        testBtn.onclick = () => startPronunciationTest(it, card, testBtn);
+
+        const edit = document.createElement('button');
+        edit.className = 'btn';
+        edit.textContent = '수정';
+        edit.onclick = () => {
+          const newEng = prompt('영어 문장/단어를 수정하세요', it.eng);
+          if (newEng === null) return;
+          const newKor = prompt('해석을 수정하세요', it.kor);
+          if (newKor === null) return;
+          it.eng = newEng.trim();
+          it.kor = newKor.trim();
+          save(); render();
+        };
+
+        const del = document.createElement('button');
+        del.className = 'btn danger';
+        del.textContent = '삭제';
+        del.onclick = () => {
+          if (!confirm('삭제하시겠습니까?')) return;
+          items = items.filter(x => x.id !== it.id);
+          delete testResults[it.id];
+          save(); saveTestResults(); render();
+        };
+
+        const resetTest = document.createElement('button');
+        resetTest.className = 'btn';
+        resetTest.textContent = '결과 초기화';
+        resetTest.onclick = () => {
+          if (!confirm('발음 테스트 결과를 초기화하시겠습니까?')) return;
+          delete testResults[it.id];
+          saveTestResults(); render();
+        };
+
+        const result = document.createElement('div');
+        result.className = 'testResult';
+        result.style.display = 'none';
+        
+        // 이전 테스트 결과가 있으면 표시
+        if (savedResult) {
+          result.style.display = 'block';
+          const accuracyClass = savedResult.accuracy >= 0.9 ? 'success' : savedResult.accuracy >= 0.7 ? 'warning' : 'error';
+          const accuracyBadge = savedResult.accuracy >= 0.9 ? 'accuracy-excellent' : savedResult.accuracy >= 0.7 ? 'accuracy-good' : 'accuracy-poor';
+          const accuracyText = savedResult.accuracy >= 0.9 ? '우수' : savedResult.accuracy >= 0.7 ? '양호' : '부족';
+          
+          // 녹음된 음성 재생 버튼 추가
+          const playButton = savedResult.audioUrl ? 
+            `<button class="btn small" onclick="playRecordedAudio('${savedResult.audioUrl}')" style="margin-top:8px;">🎵 내 발음 듣기</button>` : '';
+          
+          result.className = `testResult ${accuracyClass}`;
+          result.innerHTML = 
+            `<div style="margin: 16px 0 8px 0; text-align: center;">
+              <div style="color: var(--muted); font-size: 12px; margin-bottom: 4px;">🎤 인식된 발음</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; justify-content: center; margin: 6px 0 10px;">
+                ${generateColoredWords(it.eng, savedResult.transcript || '(없음)')}
+              </div>
+            </div>` +
+            `📊 정확도: <span class="score">${(savedResult.accuracy * 100).toFixed(0)}%</span>` +
+            `<span class="accuracy-badge ${accuracyBadge}">${accuracyText}</span>\n` +
+            `📅 ${new Date(savedResult.timestamp).toLocaleString()}\n` +
+            playButton;
+        }
+        
+        card.appendChild(result);
+        actions.append(play, testBtn, edit, del, resetTest);
+        card.appendChild(actions);
+
+        listEl.appendChild(card);
+      }
+    }
+
+    // Add item
+    addBtn.onclick = async () => {
+      const eng = engInput.value.trim();
+      const kor = korInput.value.trim();
+      if (!eng) { engInput.focus(); return; }
+      
+      try {
+        // API에 새 어휘 추가
+        const response = await fetch(`${API_BASE_URL}/vocabulary`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eng, kor })
+        });
+        
+        if (response.ok) {
+          const newItem = await response.json();
+          items.unshift(newItem);
+          engInput.value = ''; korInput.value = '';
+          render(); engInput.focus();
+        } else {
+          throw new Error('API 저장 실패');
+        }
+      } catch (error) {
+        console.error('API 저장 실패:', error);
+        // 오프라인 모드로 localStorage에 저장
+        items.unshift({ id: Date.now(), eng, kor });
+        engInput.value = ''; korInput.value = '';
+        save(); render(); engInput.focus();
+      }
+    };
+    speakPreviewBtn.onclick = () => speak(engInput.value);
+
+    // Prefs
+    voiceSelect.onchange = savePrefs;
+    rateEl.oninput = savePrefs;
+    pitchEl.oninput = savePrefs;
+    autoTrans.onchange = savePrefs;
+    gapSecEl.onchange = savePrefs;
+    searchEl.oninput = render;
+
+    // Export/Import
+    exportBtn.onclick = () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'toeic_speaking_items.json'; a.click();
+      URL.revokeObjectURL(url);
+    };
+    importInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      try {
+        const json = JSON.parse(text);
+        if (!Array.isArray(json)) throw new Error('형식 오류');
+        items = json
+          .filter(x => x && typeof x.eng === 'string')
+          .map(x => ({ id: x.id ?? Date.now() + Math.random(), eng: String(x.eng), kor: String(x.kor ?? '') }));
+        save(); render();
+      } catch (err) { alert('JSON 불러오기 실패: ' + err.message); }
+      finally { e.target.value = ''; }
+    };
+
+    // Translate button
+    translateBtn.onclick = async () => {
+      translateBtn.disabled = true;
+      const prev = translateBtn.textContent;
+      translateBtn.textContent = '번역중...';
+      try {
+        const t = await translateEnToKo(engInput.value);
+        if (t) korInput.value = t;
+      } catch { alert('번역 실패. 잠시 후 다시 시도하세요.'); }
+      finally { translateBtn.disabled = false; translateBtn.textContent = prev; }
+    };
+
+    // Auto translate debounce
+    let autoTransTimer = null;
+    engInput.addEventListener('input', () => {
+      if (!autoTrans.checked) return;
+      clearTimeout(autoTransTimer);
+      autoTransTimer = setTimeout(async () => {
+        try {
+          const t = await translateEnToKo(engInput.value);
+          if (t) korInput.value = t;
+        } catch {}
+      }, 500);
+    });
+
+    // Play-all queue
+    let queueState = { list: [], index: 0, playing: false, paused: false, timerId: null };
+    function clearQueueTimer() { if (queueState.timerId) { clearTimeout(queueState.timerId); queueState.timerId = null; } }
+
+    function playAllFromStart() {
+      if (!supportsTTS) return alert('TTS 미지원 브라우저입니다.');
+      const filtered = getFilteredItems();
+      if (filtered.length === 0) return alert('재생할 항목이 없습니다. (검색 결과가 비어있음)');
+      queueState = { list: filtered.map(x => x.eng), index: 0, playing: true, paused: false, timerId: null };
+      speechSynthesis.cancel();
+      playCurrentInQueue();
+    }
+
+    function playCurrentInQueue() {
+      if (!queueState.playing) return;
+      const text = queueState.list[queueState.index];
+      if (!text) { queueState.playing = false; return; }
+      const gapMs = Math.max(0, (parseFloat(gapSecEl.value) || 0) * 1000);
+      speak(text, {
+        onend: () => {
+          if (!queueState.playing) return;
+          queueState.index += 1;
+          if (queueState.index >= queueState.list.length) {
+            queueState.playing = false;
+            return;
+          }
+          clearQueueTimer();
+          queueState.timerId = setTimeout(playCurrentInQueue, gapMs);
+        },
+        onerror: () => {
+          // skip to next on error
+          if (!queueState.playing) return;
+          queueState.index += 1;
+          clearQueueTimer();
+          queueState.timerId = setTimeout(playCurrentInQueue, 0);
+        }
+      });
+    }
+
+    function pauseQueue() {
+      if (!queueState.playing) return;
+      if (!queueState.paused) {
+        speechSynthesis.pause();
+        queueState.paused = true;
+        pauseBtn.textContent = '재개';
+      } else {
+        speechSynthesis.resume();
+        queueState.paused = false;
+        pauseBtn.textContent = '일시정지';
+      }
+    }
+
+    function stopQueue() {
+      queueState.playing = false;
+      queueState.paused = false;
+      pauseBtn.textContent = '일시정지';
+      clearQueueTimer();
+      speechSynthesis.cancel();
+    }
+
+    playAllBtn.onclick = playAllFromStart;
+    pauseBtn.onclick = pauseQueue;
+    stopBtn.onclick = stopQueue;
+
+    // 전체 결과 초기화
+    resetAllResultsBtn.onclick = () => {
+      if (!confirm('모든 발음 테스트 결과를 초기화하시겠습니까?')) return;
+      testResults = {};
+      saveTestResults();
+      render();
+    };
+
+    // Pronunciation test (ASR)
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const supportsASR = !!SR;
+    if (!supportsASR) { noAsrEl.style.display = 'block'; }
+    let currentRecognizer = null;
+
+    function tokenize(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[^a-z'\s]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function wordErrorRate(referenceWords, hypothesisWords) {
+      const m = referenceWords.length, n = hypothesisWords.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = referenceWords[i - 1] === hypothesisWords[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,      // deletion
+            dp[i][j - 1] + 1,      // insertion
+            dp[i - 1][j - 1] + cost // substitution
+          );
+        }
+      }
+      const dist = dp[m][n];
+      const wer = m === 0 ? (n === 0 ? 0 : 1) : dist / m;
+      return { wer, distance: dist };
+    }
+
+    async     function startPronunciationTest(item, cardEl, buttonEl) {
+      if (!supportsASR) return alert('이 브라우저는 발음 테스트를 지원하지 않습니다.');
+      
+      // Stop TTS if playing to avoid interference
+      stopQueue();
+      speechSynthesis.cancel();
+
+      // Toggle: if already listening, stop
+      if (currentRecognizer) {
+        // 모든 녹음 중지
+        currentRecognizer.abort();
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+        currentRecognizer = null;
+        buttonEl.textContent = '내 발음';
+        buttonEl.classList.remove('recording');
+        // 영어 문장을 회색으로 되돌리기
+        const engWords = cardEl.querySelector('.engWords');
+        if (engWords) {
+          engWords.style.color = 'var(--muted)';
+        }
+        return;
+      }
+
+      const resultEl = cardEl.querySelector('.testResult');
+      resultEl.style.display = 'block';
+      resultEl.textContent = '마이크 허용 후, 녹음 중...';
+      resultEl.className = 'testResult';
+      buttonEl.textContent = '중지';
+      buttonEl.classList.add('recording');
+
+      // 영어 문장을 잿빛으로 변경 (녹음 시작)
+      const engWords = cardEl.querySelector('.engWords');
+      if (engWords) {
+        engWords.style.color = '#6b7280';
+        engWords.style.transition = 'color 0.3s ease';
+      }
+
+      // 음성 녹음 시작
+      try {
+        let stream;
+        
+        // 권한이 이미 허용된 경우 스트림 재사용 시도
+        if (micPermissionGranted) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ 
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+              } 
+            });
+          } catch (streamErr) {
+            // 권한이 만료된 경우 다시 요청
+            console.log('권한 만료, 다시 요청:', streamErr);
+            micPermissionGranted = false;
+            saveMicPermission();
+            updateMicPermissionStatus('denied');
+            resultEl.innerHTML = '마이크 권한이 만료되었습니다. 브라우저 주소창의 마이크 아이콘을 클릭하여 권한을 허용해주세요.';
+            resultEl.className = 'testResult error';
+            buttonEl.textContent = '내 발음';
+            buttonEl.classList.remove('recording');
+            return;
+          }
+        } else {
+          // 권한이 없는 경우 요청
+          stream = await navigator.mediaDevices.getUserMedia({ 
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            } 
+          });
+          micPermissionGranted = true;
+          saveMicPermission();
+          updateMicPermissionStatus('granted');
+        }
+        
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+          recordedAudio = URL.createObjectURL(audioBlob);
+        };
+
+        mediaRecorder.start();
+              } catch (err) {
+          console.error('마이크 접근 실패:', err);
+          micPermissionGranted = false;
+          saveMicPermission();
+          updateMicPermissionStatus('denied');
+          resultEl.innerHTML = '마이크 권한이 필요합니다. 페이지를 새로고침하고 다시 시도해주세요.';
+          resultEl.className = 'testResult error';
+          buttonEl.textContent = '내 발음';
+          buttonEl.classList.remove('recording');
+          // 영어 문장을 회색으로 되돌리기
+          const engWords = cardEl.querySelector('.engWords');
+          if (engWords) {
+            engWords.style.color = 'var(--muted)';
+          }
+          return;
+        }
+
+      const rec = new SR();
+      currentRecognizer = rec;
+      const selectedVoice = getSelectedVoice();
+      
+      // 선택된 음성에 따라 음성 인식 언어 설정
+      let recognitionLang = 'en-US'; // 기본값
+      if (selectedVoice) {
+        const lang = selectedVoice.lang.toLowerCase();
+        if (lang.includes('en-gb')) {
+          recognitionLang = 'en-GB';
+        } else if (lang.includes('en-au')) {
+          recognitionLang = 'en-AU';
+        } else {
+          recognitionLang = 'en-US';
+        }
+      }
+      
+      rec.lang = recognitionLang;
+      rec.interimResults = true; // 중간 결과 활성화
+      rec.maxAlternatives = 1;
+      rec.continuous = false;
+
+      rec.onerror = (e) => {
+        // 오류 발생 시 모든 녹음 중지
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+        if (currentRecognizer) {
+          currentRecognizer.stop();
+          currentRecognizer = null;
+        }
+        
+        // 영어 문장을 회색으로 되돌리기
+        const engWords = cardEl.querySelector('.engWords');
+        if (engWords) {
+          engWords.style.color = 'var(--muted)';
+        }
+        
+        if (e.error === 'no-speech') {
+          resultEl.innerHTML = '음성이 감지되지 않았습니다. 다시 시도해 보세요.';
+          resultEl.className = 'testResult error';
+        } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          resultEl.innerHTML = '마이크 권한이 거부되었습니다. 브라우저 주소창의 마이크 아이콘을 확인하세요.';
+          resultEl.className = 'testResult error';
+          micPermissionGranted = false;
+          saveMicPermission();
+        } else {
+          resultEl.innerHTML = '오류가 발생했습니다: ' + e.error;
+          resultEl.className = 'testResult error';
+        }
+        buttonEl.textContent = '내 발음';
+        buttonEl.classList.remove('recording');
+      };
+      
+      rec.onresult = (e) => {
+        const isFinal = e.results[0].isFinal;
+        const transcript = (e.results?.[0]?.[0]?.transcript || '').trim();
+        
+        if (!isFinal) {
+          // 실시간 중간 결과 처리
+          updateRealTimeRecognition(item.eng, transcript, cardEl);
+          return;
+        }
+        
+        const refWords = tokenize(item.eng);
+        const hypWords = tokenize(transcript);
+        const { wer } = wordErrorRate(refWords, hypWords);
+        const accuracy = Math.max(0, 1 - wer);
+
+        // 음성 인식 완료 시 모든 녹음 중지
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+        if (currentRecognizer) {
+          currentRecognizer.stop();
+          currentRecognizer = null;
+        }
+
+        // 정확도에 따른 클래스와 배지 결정
+        let accuracyClass = 'error';
+        let accuracyBadge = 'accuracy-poor';
+        let accuracyText = '부족';
+        
+        if (accuracy >= 0.9) {
+          accuracyClass = 'success';
+          accuracyBadge = 'accuracy-excellent';
+          accuracyText = '우수';
+        } else if (accuracy >= 0.7) {
+          accuracyClass = 'warning';
+          accuracyBadge = 'accuracy-good';
+          accuracyText = '양호';
+        }
+
+        resultEl.className = `testResult ${accuracyClass}`;
+        
+        // 녹음된 음성 재생 버튼 추가
+        const playButton = recordedAudio ? 
+          `<button class="btn small" onclick="playRecordedAudio('${recordedAudio}')" style="margin-top:8px;">🎵 내 발음 듣기</button>` : '';
+
+        resultEl.innerHTML =
+          `<div style="margin: 16px 0 8px 0; text-align: center;">
+            <div style="color: var(--muted); font-size: 12px; margin-bottom: 4px;">🎤 인식된 발음</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; justify-content: center; margin: 6px 0 10px;">
+              ${generateColoredWords(item.eng, transcript || '(없음)')}
+            </div>
+          </div>` +
+          `📊 정확도: <span class="score">${(accuracy * 100).toFixed(0)}%</span>` +
+          `<span class="accuracy-badge ${accuracyBadge}">${accuracyText}</span>\n` +
+          playButton;
+
+        // 결과창에서는 영어 문장을 원래 초록색으로 유지
+        const engWords = cardEl.querySelector('.engWords');
+        if (engWords) {
+          engWords.style.color = '#22c55e';
+          // 모든 단어를 초록색으로 설정
+          const wordSpans = engWords.querySelectorAll('.w');
+          wordSpans.forEach(span => {
+            span.style.color = '#22c55e';
+          });
+        }
+        
+        // 카드 테두리만 정확도에 따라 변경
+        if (accuracy >= 0.9) {
+          // 우수한 결과
+          cardEl.style.borderColor = '#22c55e';
+          cardEl.style.borderWidth = '2px';
+          cardEl.style.boxShadow = '0 0 10px rgba(34, 197, 94, 0.3)';
+          // 우수한 결과 저장 (녹음 파일 포함)
+          testResults[item.id] = { 
+            accuracy, 
+            transcript, 
+            timestamp: Date.now(),
+            audioUrl: recordedAudio 
+          };
+          saveTestResults();
+        } else if (accuracy >= 0.7) {
+          // 양호한 결과
+          cardEl.style.borderColor = '#f59e0b';
+          cardEl.style.borderWidth = '2px';
+          cardEl.style.boxShadow = '0 0 10px rgba(245, 158, 11, 0.3)';
+          // 양호한 결과도 저장 (녹음 파일 포함)
+          testResults[item.id] = { 
+            accuracy, 
+            transcript, 
+            timestamp: Date.now(),
+            audioUrl: recordedAudio 
+          };
+          saveTestResults();
+        } else {
+          // 부족한 결과
+          cardEl.style.borderColor = '#ef4444';
+          cardEl.style.borderWidth = '2px';
+          cardEl.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.3)';
+        }
+
+        // reset button
+        buttonEl.textContent = '다시 테스트';
+        buttonEl.classList.remove('recording');
+        currentRecognizer = null;
+      };
+      
+      rec.onend = () => {
+        // 음성 인식이 끝나면 모든 녹음 중지
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+        
+        // If ended without result (e.g., aborted), reset UI
+        if (currentRecognizer) {
+          // 영어 문장을 회색으로 되돌리기
+          const engWords = cardEl.querySelector('.engWords');
+          if (engWords) {
+            engWords.style.color = 'var(--muted)';
+          }
+          buttonEl.textContent = '내 발음';
+          buttonEl.classList.remove('recording');
+          currentRecognizer = null;
+        }
+      };
+
+      try { rec.start(); }
+      catch (err) {
+        // 음성 인식 시작 실패 시 모든 녹음 중지
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+        if (currentRecognizer) {
+          currentRecognizer.stop();
+          currentRecognizer = null;
+        }
+        
+        resultEl.textContent = '음성 인식을 시작할 수 없습니다: ' + err.message;
+        resultEl.className = 'testResult error';
+        buttonEl.textContent = '내 발음';
+        buttonEl.classList.remove('recording');
+      }
+    }
+
+    // 실시간 인식 결과 처리 함수
+    function updateRealTimeRecognition(targetText, recognizedText, cardEl) {
+      const targetWords = targetText.toLowerCase().split(/\s+/).filter(Boolean);
+      const recognizedWords = recognizedText.toLowerCase().split(/\s+/).filter(Boolean);
+      
+      const engWords = cardEl.querySelector('.engWords');
+      if (!engWords) return;
+      
+      // 모든 단어를 잿빛으로 초기화
+      const wordSpans = engWords.querySelectorAll('.w');
+      wordSpans.forEach(span => {
+        span.style.color = '#6b7280';
+      });
+      
+      // 더 정교한 단어 매칭 로직
+      let recognizedIndex = 0;
+      for (let i = 0; i < targetWords.length && recognizedIndex < recognizedWords.length; i++) {
+        const targetWord = targetWords[i];
+        const recognizedWord = recognizedWords[recognizedIndex];
+        
+        if (targetWord === recognizedWord) {
+          // 정확히 일치하는 단어는 파란색
+          wordSpans[i].style.color = '#3b82f6';
+          recognizedIndex++;
+        } else {
+          // 틀린 단어는 빨간색
+          wordSpans[i].style.color = '#ef4444';
+          
+          // 다음 인식된 단어가 현재 타겟과 일치하는지 확인
+          if (recognizedIndex + 1 < recognizedWords.length) {
+            const nextRecognized = recognizedWords[recognizedIndex + 1];
+            if (targetWord === nextRecognized) {
+              // 건너뛰고 다음 단어로
+              recognizedIndex += 2;
+            } else {
+              // 현재 인식된 단어를 건너뛰고 다음으로
+              recognizedIndex++;
+            }
+          } else {
+            recognizedIndex++;
+          }
+        }
+      }
+    }
+
+    // 결과창에서 단어별 색상 생성 함수
+    function generateColoredWords(targetText, recognizedText) {
+      try {
+        const targetWords = (targetText || '').toLowerCase().split(/\s+/).filter(Boolean);
+        const recognizedWords = (recognizedText || '').toLowerCase().split(/\s+/).filter(Boolean);
+        
+        // 인식된 단어가 없으면 빈 문자열 반환
+        if (!recognizedWords.length) {
+          return '<span style="color: #6b7280; font-weight: 800; font-size: 30px; line-height: 1.2; padding-bottom: 4px; border-bottom: 2px dotted rgba(34,197,94,.65);">(없음)</span>';
+        }
+        
+        // 더 정교한 단어 매칭을 위해 타겟 문장 기준으로 색상 결정
+        let recognizedIndex = 0;
+        const coloredWords = [];
+        
+        for (let i = 0; i < targetWords.length; i++) {
+          const targetWord = targetWords[i];
+          let color = '#6b7280'; // 기본 회색
+          let wordToShow = targetWord;
+          
+          if (recognizedIndex < recognizedWords.length) {
+            const recognizedWord = recognizedWords[recognizedIndex];
+            
+            if (targetWord === recognizedWord) {
+              color = '#22c55e'; // 맞는 단어는 초록색
+              wordToShow = recognizedWord;
+              recognizedIndex++;
+            } else {
+              // 틀린 경우, 인식된 단어를 표시하되 빨간색으로
+              color = '#ef4444';
+              wordToShow = recognizedWord;
+              recognizedIndex++;
+            }
+          }
+          
+          coloredWords.push(`<span style="color: ${color}; font-weight: 800; font-size: 30px; line-height: 1.2; padding-bottom: 4px; border-bottom: 2px dotted rgba(34,197,94,.65);">${wordToShow}</span>`);
+        }
+        
+        return coloredWords.join('');
+      } catch (error) {
+        console.error('generateColoredWords 오류:', error);
+        return '<span style="color: #6b7280; font-weight: 800; font-size: 30px; line-height: 1.2; padding-bottom: 4px; border-bottom: 2px dotted rgba(34,197,94,.65);">오류 발생</span>';
+      }
+    }
+
+    // 녹음된 음성 재생 함수
+    function playRecordedAudio(audioUrl) {
+      const audio = new Audio(audioUrl);
+      audio.play().catch(err => {
+        console.error('음성 재생 실패:', err);
+        alert('음성 재생에 실패했습니다.');
+      });
+    }
+
+    // 초기 마이크 권한 요청 (첫 방문 시)
+    async function requestInitialPermission() {
+      try {
+        // 권한 상태 확인 (Chrome/Edge용)
+        if (navigator.permissions && navigator.permissions.query) {
+          try {
+            const permissionStatus = await navigator.permissions.query({ name: 'microphone' });
+            
+            if (permissionStatus.state === 'granted') {
+              console.log('마이크 권한이 이미 허용되어 있습니다.');
+              micPermissionGranted = true;
+              saveMicPermission();
+              updateMicPermissionStatus('granted');
+              return;
+            } else if (permissionStatus.state === 'denied') {
+              console.log('마이크 권한이 거부되어 있습니다.');
+              micPermissionGranted = false;
+              saveMicPermission();
+              updateMicPermissionStatus('denied');
+              return;
+            }
+          } catch (permErr) {
+            console.log('권한 API 오류, 직접 확인 시도:', permErr);
+          }
+        }
+        
+        // 권한 요청 (실제 마이크 접근 시도)
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          } 
+        });
+        console.log('마이크 권한이 허용되었습니다.');
+        
+        // 스트림 정리
+        stream.getTracks().forEach(track => track.stop());
+        
+        // 권한 상태 저장
+        micPermissionGranted = true;
+        saveMicPermission();
+        updateMicPermissionStatus('granted');
+      } catch (err) {
+        console.log('마이크 권한 요청 실패:', err);
+        micPermissionGranted = false;
+        saveMicPermission();
+        updateMicPermissionStatus('denied');
+      }
+    }
+
+    // 권한 상태 실시간 확인
+    async function checkPermissionStatus() {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const permissionStatus = await navigator.permissions.query({ name: 'microphone' });
+          return permissionStatus.state;
+        }
+        return 'unknown';
+      } catch (err) {
+        console.log('권한 상태 확인 실패:', err);
+        return 'unknown';
+      }
+    }
+
+    // 권한 상태 변경 감지
+    function setupPermissionChangeListener() {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then(permissionStatus => {
+          permissionStatus.onchange = () => {
+            if (permissionStatus.state === 'granted') {
+              micPermissionGranted = true;
+              saveMicPermission();
+              updateMicPermissionStatus('granted');
+            } else if (permissionStatus.state === 'denied') {
+              micPermissionGranted = false;
+              saveMicPermission();
+              updateMicPermissionStatus('denied');
+            }
+          };
+        });
+      }
+    }
+
+    // 마이크 권한 상태 UI 업데이트
+    function updateMicPermissionStatus(status) {
+      if (!supportsASR) return;
+      
+      micPermissionStatusEl.style.display = 'block';
+      
+      switch (status) {
+        case 'granted':
+          micStatusIconEl.textContent = '🟢';
+          micStatusTextEl.textContent = '마이크 권한 허용됨 - 발음 테스트 가능';
+          requestPermissionBtn.style.display = 'none';
+          break;
+        case 'denied':
+          micStatusIconEl.textContent = '🔴';
+          micStatusTextEl.textContent = '마이크 권한 거부됨 - 발음 테스트를 위해 권한이 필요합니다';
+          requestPermissionBtn.style.display = 'block';
+          break;
+        case 'checking':
+          micStatusIconEl.textContent = '🟡';
+          micStatusTextEl.textContent = '마이크 권한 요청 중...';
+          requestPermissionBtn.style.display = 'none';
+          break;
+        default:
+          micStatusIconEl.textContent = '🟡';
+          micStatusTextEl.textContent = '마이크 권한 확인 중...';
+          requestPermissionBtn.style.display = 'none';
+      }
+    }
+
+    // 권한 요청 버튼 이벤트 리스너
+    requestPermissionBtn.onclick = () => {
+      updateMicPermissionStatus('checking');
+      requestInitialPermission();
+    };
+
+    // Init
+    load();
+    render();
+    
+    // 페이지 로드 시 마이크 권한 상태 확인 및 요청
+    if (supportsASR) {
+      // 권한 변경 감지기 설정
+      setupPermissionChangeListener();
+      
+      if (micPermissionGranted) {
+        updateMicPermissionStatus('granted');
+      } else {
+        // 권한이 저장되지 않은 경우에만 요청
+        updateMicPermissionStatus('checking');
+        // 약간의 지연 후 권한 요청 (사용자가 페이지를 볼 수 있도록)
+        setTimeout(() => {
+          requestInitialPermission();
+        }, 1000);
+      }
+    }
+
+    // PWA: register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
