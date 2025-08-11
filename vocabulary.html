@@ -219,6 +219,7 @@
       <button class="btn" id="pauseBtn">일시정지</button>
       <button class="btn" id="stopBtn">정지</button>
 
+      <button class="btn primary" id="showAddBtn">➕ 새 어휘 추가</button>
       <button class="btn ghost" id="exportBtn" style="margin-left:auto">내보내기</button>
       <label class="btn ghost">
         불러오기
@@ -227,7 +228,7 @@
       <button class="btn ghost" id="resetAllResultsBtn">결과 초기화</button>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="addSection" style="display: none;">
       <div class="grid">
         <div>
           <label class="muted">영어 문장/단어</label>
@@ -247,6 +248,7 @@
         </div>
         <button class="btn primary" id="addBtn">추가</button>
         <button class="btn" id="speakPreviewBtn">미리 듣기</button>
+        <button class="btn danger" id="cancelBtn">취소</button>
       </div>
     </div>
 
@@ -303,6 +305,9 @@
     const stopBtn = document.getElementById('stopBtn');
     const gapSecEl = document.getElementById('gapSec');
     const resetAllResultsBtn = document.getElementById('resetAllResultsBtn');
+    const showAddBtn = document.getElementById('showAddBtn');
+    const addSection = document.getElementById('addSection');
+    const cancelBtn = document.getElementById('cancelBtn');
     
     // 모드 및 카테고리 버튼들
     const modeBtns = document.querySelectorAll('.mode-btn');
@@ -757,6 +762,8 @@
           const newItem = await response.json();
           items.unshift(newItem);
           engInput.value = ''; korInput.value = '';
+          addSection.style.display = 'none';
+          showAddBtn.style.display = 'inline-block';
           render(); engInput.focus();
         } else {
           throw new Error('API 저장 실패');
@@ -766,6 +773,8 @@
         // 오프라인 모드로 localStorage에 저장
         items.unshift({ id: Date.now(), eng, kor, category });
         engInput.value = ''; korInput.value = '';
+        addSection.style.display = 'none';
+        showAddBtn.style.display = 'inline-block';
         save(); render(); engInput.focus();
       }
     };
@@ -799,6 +808,20 @@
         // 클릭된 버튼에 active 클래스 추가
         btn.classList.add('active');
       });
+    });
+    
+    // Show/Hide add section
+    showAddBtn.addEventListener('click', () => {
+      addSection.style.display = 'block';
+      showAddBtn.style.display = 'none';
+      engInput.focus();
+    });
+    
+    cancelBtn.addEventListener('click', () => {
+      addSection.style.display = 'none';
+      showAddBtn.style.display = 'inline-block';
+      engInput.value = '';
+      korInput.value = '';
     });
 
     // Export/Import
