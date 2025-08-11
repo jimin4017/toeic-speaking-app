@@ -1,64 +1,23 @@
 from flask import Flask, request, jsonify, render_template_string
 from flask_cors import CORS
-import sqlite3
 import json
 import os
 from datetime import datetime
+from firebase_config import initialize_firebase
+from firebase_service import FirebaseService
 
 app = Flask(__name__)
 CORS(app)  # CORS 허용
 
-# 데이터베이스 초기화
-def init_db():
-    conn = sqlite3.connect('toeic_speaking.db')
-    cursor = conn.cursor()
-    
-    # 어휘 테이블 생성
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS vocabulary_items (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            eng TEXT NOT NULL,
-            kor TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    
-    # 발음 테스트 결과 테이블 생성
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS pronunciation_results (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            vocabulary_id INTEGER,
-            accuracy REAL NOT NULL,
-            transcript TEXT,
-            audio_url TEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (vocabulary_id) REFERENCES vocabulary_items (id)
-        )
-    ''')
-    
-    # 사용자 설정 테이블 생성
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS user_preferences (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            voice_uri TEXT,
-            rate REAL DEFAULT 1.0,
-            pitch REAL DEFAULT 1.0,
-            auto_trans BOOLEAN DEFAULT FALSE,
-            gap_sec REAL DEFAULT 0.6,
-            mic_permission_granted BOOLEAN DEFAULT FALSE,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ''')
-    
-    conn.commit()
-    conn.close()
+# Firebase 초기화
+db = initialize_firebase()
+firebase_service = FirebaseService(db) if db else None
 
-# 데이터베이스 연결
-def get_db():
-    conn = sqlite3.connect('toeic_speaking.db')
-    conn.row_factory = sqlite3.Row
-    return conn
+# Firebase 연결 확인
+def check_firebase():
+    if not firebase_service:
+        return False, "Firebase 연결에 실패했습니다."
+    return True, "Firebase 연결 성공"
 
 @app.route('/')
 def index():
@@ -136,114 +95,91 @@ def index():
 # 통계 API
 @app.route('/api/stats')
 def get_stats():
-    conn = get_db()
-    cursor = conn.cursor()
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
     
-    # 어휘 수
-    cursor.execute('SELECT COUNT(*) FROM vocabulary_items')
-    vocab_count = cursor.fetchone()[0]
-    
-    # 테스트 수
-    cursor.execute('SELECT COUNT(*) FROM pronunciation_results')
-    test_count = cursor.fetchone()[0]
-    
-    # 평균 정확도
-    cursor.execute('SELECT AVG(accuracy) FROM pronunciation_results')
-    avg_accuracy = cursor.fetchone()[0] or 0
-    
-    conn.close()
-    
-    return jsonify({
-        'vocab_count': vocab_count,
-        'test_count': test_count,
-        'avg_accuracy': round(avg_accuracy * 100, 1)
-    })
+    stats = firebase_service.get_stats()
+    return jsonify(stats)
 
 # 어휘 API
 @app.route('/api/vocabulary', methods=['GET'])
 def get_vocabulary():
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute('SELECT * FROM vocabulary_items ORDER BY created_at DESC')
-    items = cursor.fetchall()
-    conn.close()
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
     
-    return jsonify([dict(item) for item in items])
+    vocabulary_list = firebase_service.get_all_vocabulary()
+    return jsonify(vocabulary_list)
 
 @app.route('/api/vocabulary', methods=['POST'])
 def add_vocabulary():
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
+    
     data = request.json
     eng = data.get('eng', '').strip()
     kor = data.get('kor', '').strip()
+    category = data.get('category', 'general')
     
     if not eng:
         return jsonify({'error': '영어 문장이 필요합니다'}), 400
     
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute(
-        'INSERT INTO vocabulary_items (eng, kor) VALUES (?, ?)',
-        (eng, kor)
-    )
-    item_id = cursor.lastrowid
-    conn.commit()
-    conn.close()
-    
-    return jsonify({'id': item_id, 'eng': eng, 'kor': kor}), 201
+    result = firebase_service.add_vocabulary(eng, kor, category)
+    if result:
+        return jsonify(result), 201
+    else:
+        return jsonify({'error': '어휘 추가에 실패했습니다'}), 500
 
 @app.route('/api/vocabulary/<int:item_id>', methods=['PUT'])
 def update_vocabulary(item_id):
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
+    
     data = request.json
     eng = data.get('eng', '').strip()
     kor = data.get('kor', '').strip()
+    category = data.get('category', 'general')
     
     if not eng:
         return jsonify({'error': '영어 문장이 필요합니다'}), 400
     
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute(
-        'UPDATE vocabulary_items SET eng = ?, kor = ? WHERE id = ?',
-        (eng, kor, item_id)
-    )
-    conn.commit()
-    conn.close()
-    
-    return jsonify({'id': item_id, 'eng': eng, 'kor': kor})
+    success = firebase_service.update_vocabulary(str(item_id), eng, kor, category)
+    if success:
+        return jsonify({'id': item_id, 'eng': eng, 'kor': kor})
+    else:
+        return jsonify({'error': '어휘 수정에 실패했습니다'}), 500
 
 @app.route('/api/vocabulary/<int:item_id>', methods=['DELETE'])
 def delete_vocabulary(item_id):
-    conn = get_db()
-    cursor = conn.cursor()
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
     
-    # 관련된 테스트 결과도 삭제
-    cursor.execute('DELETE FROM pronunciation_results WHERE vocabulary_id = ?', (item_id,))
-    
-    # 어휘 삭제
-    cursor.execute('DELETE FROM vocabulary_items WHERE id = ?', (item_id,))
-    conn.commit()
-    conn.close()
-    
-    return jsonify({'message': '삭제되었습니다'})
+    success = firebase_service.delete_vocabulary(str(item_id))
+    if success:
+        return jsonify({'message': '삭제되었습니다'})
+    else:
+        return jsonify({'error': '어휘 삭제에 실패했습니다'}), 500
 
 # 테스트 결과 API
 @app.route('/api/results', methods=['GET'])
 def get_results():
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute('''
-        SELECT pr.*, vi.eng, vi.kor 
-        FROM pronunciation_results pr
-        JOIN vocabulary_items vi ON pr.vocabulary_id = vi.id
-        ORDER BY pr.created_at DESC
-    ''')
-    results = cursor.fetchall()
-    conn.close()
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
     
-    return jsonify([dict(result) for result in results])
+    results_list = firebase_service.get_all_results()
+    return jsonify(results_list)
 
 @app.route('/api/results', methods=['POST'])
 def add_result():
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
+    
     data = request.json
     vocabulary_id = data.get('vocabulary_id')
     accuracy = data.get('accuracy')
@@ -253,29 +189,22 @@ def add_result():
     if not vocabulary_id or accuracy is None:
         return jsonify({'error': '필수 데이터가 누락되었습니다'}), 400
     
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute(
-        'INSERT INTO pronunciation_results (vocabulary_id, accuracy, transcript, audio_url) VALUES (?, ?, ?, ?)',
-        (vocabulary_id, accuracy, transcript, audio_url)
-    )
-    result_id = cursor.lastrowid
-    conn.commit()
-    conn.close()
-    
-    return jsonify({'id': result_id}), 201
+    result = firebase_service.add_result(vocabulary_id, accuracy, transcript, audio_url)
+    if result:
+        return jsonify(result), 201
+    else:
+        return jsonify({'error': '결과 추가에 실패했습니다'}), 500
 
 # 사용자 설정 API
 @app.route('/api/preferences', methods=['GET'])
 def get_preferences():
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute('SELECT * FROM user_preferences ORDER BY updated_at DESC LIMIT 1')
-    prefs = cursor.fetchone()
-    conn.close()
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
     
+    prefs = firebase_service.get_preferences()
     if prefs:
-        return jsonify(dict(prefs))
+        return jsonify(prefs)
     else:
         # 기본 설정 반환
         return jsonify({
@@ -289,30 +218,37 @@ def get_preferences():
 
 @app.route('/api/preferences', methods=['POST'])
 def save_preferences():
+    success, message = check_firebase()
+    if not success:
+        return jsonify({'error': message}), 500
+    
     data = request.json
-    conn = get_db()
-    cursor = conn.cursor()
+    preferences = {
+        'voice_uri': data.get('voice_uri', ''),
+        'rate': data.get('rate', 1.0),
+        'pitch': data.get('pitch', 1.0),
+        'auto_trans': data.get('auto_trans', False),
+        'gap_sec': data.get('gap_sec', 0.6),
+        'mic_permission_granted': data.get('mic_permission_granted', False)
+    }
     
-    cursor.execute('''
-        INSERT OR REPLACE INTO user_preferences 
-        (voice_uri, rate, pitch, auto_trans, gap_sec, mic_permission_granted, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-    ''', (
-        data.get('voice_uri', ''),
-        data.get('rate', 1.0),
-        data.get('pitch', 1.0),
-        data.get('auto_trans', False),
-        data.get('gap_sec', 0.6),
-        data.get('mic_permission_granted', False)
-    ))
-    
-    conn.commit()
-    conn.close()
-    
-    return jsonify({'message': '설정이 저장되었습니다'})
+    result = firebase_service.save_preferences(preferences)
+    if result:
+        return jsonify({'message': '설정이 저장되었습니다'})
+    else:
+        return jsonify({'error': '설정 저장에 실패했습니다'}), 500
 
 if __name__ == '__main__':
-    init_db()
-    print("토익스피킹 학습 앱 서버가 시작되었습니다!")
-    print("http://localhost:5000 에서 관리 페이지를 확인하세요.")
+    success, message = check_firebase()
+    if success:
+        print("토익스피킹 학습 앱 서버가 시작되었습니다!")
+        print("Firebase 연결 상태:", message)
+        print("http://localhost:5000 에서 관리 페이지를 확인하세요.")
+    else:
+        print("경고:", message)
+        print("Firebase 연결 없이 서버가 시작됩니다.")
+    
     app.run(debug=True, host='0.0.0.0', port=5000)
+
+# Vercel 배포용
+app.debug = True

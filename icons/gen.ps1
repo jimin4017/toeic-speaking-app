@@ -31,3 +31,4 @@ Write-Host 'Icons generated under icons/ folder.'
 
 
 
+

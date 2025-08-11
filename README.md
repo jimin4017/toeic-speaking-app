@@ -1,52 +1,54 @@
-# 토익스프킹 앱 (TOEIC Speaking App)
+# 토익스피킹 학습 앱
 
-토익 스피킹 시험을 위한 학습 및 연습 애플리케이션입니다.
+TOEIC Speaking 시험을 위한 어휘 및 발음 연습 앱입니다.
 
-## 기능
+## 🚀 배포
 
-- **발음 연습**: 영어 단어와 문장의 발음을 연습할 수 있습니다.
-- **어휘 학습**: 토익 스피킹에 필요한 어휘를 학습할 수 있습니다.
-- **PWA 지원**: Progressive Web App으로 모바일에서도 사용 가능합니다.
+### Vercel 배포
+이 앱은 Vercel을 통해 배포할 수 있습니다.
 
-## 파일 구조
+1. GitHub에 코드 업로드
+2. [Vercel](https://vercel.com)에서 새 프로젝트 생성
+3. GitHub 저장소 연결
+4. 자동 배포 완료
 
-```
-토익스프킹app개발/
-├── index.html          # 메인 페이지
-├── pronunciation.html  # 발음 연습 페이지
-├── vocabulary.html     # 어휘 학습 페이지
-├── server.py          # Flask 서버
-├── requirements.txt   # Python 의존성
-├── manifest.webmanifest # PWA 매니페스트
-├── sw.js             # 서비스 워커
-├── favicon.svg       # 파비콘
-└── icons/            # 앱 아이콘들
-    ├── icon-192.png
-    ├── icon-512.png
-    ├── gen.ps1       # 아이콘 생성 스크립트
-    └── README.txt
-```
+## 🛠️ 로컬 개발
 
-## 설치 및 실행
-
-1. Python 의존성 설치:
+### 설치
 ```bash
 pip install -r requirements.txt
 ```
 
-2. 서버 실행:
+### 실행
 ```bash
 python server.py
 ```
 
-3. 브라우저에서 `http://localhost:5000` 접속
+### 접속
+- http://localhost:5000
 
-## 기술 스택
+## 📱 모바일 접속
 
-- **Backend**: Python Flask
-- **Frontend**: HTML, CSS, JavaScript
-- **PWA**: Service Worker, Web App Manifest
+### 같은 Wi-Fi 네트워크
+```
+http://[컴퓨터IP]:5000
+```
 
-## 라이선스
+### Vercel 배포 후
+```
+https://[your-app].vercel.app
+```
 
-이 프로젝트는 MIT 라이선스 하에 배포됩니다.
+## 🔥 Firebase 설정
+
+1. Firebase 프로젝트 생성
+2. Firestore Database 설정
+3. 서비스 계정 키 다운로드
+4. `firebase-service-account.json` 파일을 프로젝트 루트에 저장
+
+## 📚 기능
+
+- **어휘 연습**: 카테고리별 어휘 학습
+- **발음 테스트**: 음성 인식 기반 발음 평가
+- **통계**: 학습 진행 상황 추적
+- **모바일 지원**: 반응형 디자인

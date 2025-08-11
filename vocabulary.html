@@ -26,18 +26,99 @@
     @media (min-width:720px){ .grid{ grid-template-columns:1fr 1fr; } }
     textarea, input[type="text"] { width:100%; background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:12px; padding:10px 12px; resize:vertical; }
     .row { display:flex; gap:10px; flex-wrap:wrap; }
-    .btn { padding:8px 12px; border-radius:10px; border:1px solid var(--border); background:#101828; color:var(--text); cursor:pointer; }
-    .btn.primary { background:linear-gradient(180deg,#16a34a,#059669); border-color:#0b5; }
-    .btn.danger { background:linear-gradient(180deg,#ef4444,#dc2626); border-color:#a00; }
-    .btn.ghost { background:#0b1220; }
+    .btn { 
+      padding: 10px 16px; 
+      border-radius: 12px; 
+      border: 2px solid #4285F4; 
+      background: white; 
+      color: #4285F4; 
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    .btn:hover {
+      background: #4285F4;
+      color: white;
+    }
+    .btn.primary { 
+      background: #4285F4; 
+      border-color: #4285F4; 
+      color: white;
+    }
+    .btn.primary:hover {
+      background: #3367D6;
+      border-color: #3367D6;
+    }
+    .btn.danger { 
+      background: white; 
+      border-color: #EA4335; 
+      color: #EA4335;
+    }
+    .btn.danger:hover {
+      background: #EA4335;
+      color: white;
+    }
+    .btn.ghost { 
+      background: white; 
+      border-color: #666; 
+      color: #666;
+    }
+    .btn.ghost:hover {
+      background: #666;
+      color: white;
+    }
     .list { margin-top:12px; display:grid; gap:10px; }
-    .card { background:rgba(15,23,42,.7); border:1px solid var(--border); border-radius:14px; padding:12px; }
-    .card.learn { padding:22px; border-radius:16px; }
+    .card { 
+      background: white; 
+      border: 2px solid #4285F4; 
+      border-radius: 20px; 
+      padding: 20px; 
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      min-height: 380px;
+      position: relative;
+      color: #333;
+      overflow: hidden;
+    }
+    .card.learn { 
+      padding: 22px; 
+      border-radius: 20px; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
     .learn .engWords { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:center; margin:6px 0 10px; }
-    .learn .engWords .w { color:#22c55e; font-weight:800; font-size:26px; line-height:1.2; padding-bottom:4px; border-bottom:2px dotted rgba(34,197,94,.65); }
-    @media (min-width:720px){ .learn .engWords .w{ font-size:30px; } }
-    .learn .statusBadge { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:999px; background:linear-gradient(180deg,#16a34a,#059669); color:white; font-weight:900; margin-bottom:8px; }
-    .learn .korCenter { text-align:center; color:var(--muted); margin:2px 0 10px; }
+    .learn .engWords .w { 
+      color: #4285F4; 
+      font-weight: 700; 
+      font-size: 32px; 
+      line-height: 1.2; 
+      padding-bottom: 8px; 
+      border-bottom: 3px solid #4285F4; 
+      margin: 0 8px;
+    }
+    @media (min-width:720px){ .learn .engWords .w{ font-size: 36px; } }
+    .learn .statusBadge { 
+      display: inline-grid; 
+      place-items: center; 
+      width: 40px; 
+      height: 40px; 
+      border-radius: 50%; 
+      background: #4285F4; 
+      color: white; 
+      font-weight: 900; 
+      margin-bottom: 16px;
+      font-size: 18px;
+    }
+    .learn .korCenter { 
+      text-align: center; 
+      color: #666; 
+      margin: 20px 0 30px; 
+      font-size: 18px;
+      font-weight: 500;
+    }
     .learn .actions { justify-content:center; }
     .card .actions { display:flex; gap:8px; flex-wrap:wrap; }
     .muted { color:var(--muted); font-size:12px; }
@@ -65,6 +146,30 @@
     .accuracy-excellent { background:#22c55e; color:white; }
     .accuracy-good { background:#f59e0b; color:white; }
     .accuracy-poor { background:#ef4444; color:white; }
+    
+    /* 모드 및 카테고리 버튼 스타일 */
+    .mode-btn, .category-btn {
+      transition: all 0.3s ease;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    .mode-btn:hover, .category-btn:hover {
+      background: #1f2937;
+      border-color: var(--accent);
+    }
+    
+    .mode-btn.active, .category-btn.active {
+      background: linear-gradient(180deg,#16a34a,#059669);
+      border-color: #0b5;
+      color: white;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -81,6 +186,13 @@
     </header>
 
     <div class="toolbar">
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <span style="color: var(--muted); font-size: 12px;">학습 모드:</span>
+        <button class="btn mode-btn active" data-mode="all">📚 전체</button>
+        <button class="btn mode-btn" data-mode="q3-4">📷 Q.3~4</button>
+        <button class="btn mode-btn" data-mode="q5-11">🎯 Q.5~7 & 11</button>
+      </div>
+
       <label>음성
         <select id="voiceSelect"></select>
       </label>
@@ -127,6 +239,12 @@
         </div>
       </div>
       <div class="row" style="margin-top:10px;">
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span style="color: var(--muted); font-size: 12px;">카테고리:</span>
+          <button class="btn category-btn active" data-category="general">📝 일반</button>
+          <button class="btn category-btn" data-category="q3-4">📷 Q.3~4 (사진 설명)</button>
+          <button class="btn category-btn" data-category="q5-11">🎯 Q.5~7 & 11 (정보/이유)</button>
+        </div>
         <button class="btn primary" id="addBtn">추가</button>
         <button class="btn" id="speakPreviewBtn">미리 듣기</button>
       </div>
@@ -185,6 +303,10 @@
     const stopBtn = document.getElementById('stopBtn');
     const gapSecEl = document.getElementById('gapSec');
     const resetAllResultsBtn = document.getElementById('resetAllResultsBtn');
+    
+    // 모드 및 카테고리 버튼들
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const categoryBtns = document.querySelectorAll('.category-btn');
 
     let items = [];
     let prefs = { voiceURI: '', rate: 1, pitch: 1, autoTrans: false, gapSec: 0.6 };
@@ -193,6 +315,7 @@
     let audioChunks = [];
     let recordedAudio = null;
     let micPermissionGranted = false; // 마이크 권한 상태
+    let currentMode = 'all'; // 현재 선택된 모드
     
     // API 서버 URL
     const API_BASE_URL = 'http://localhost:5000/api';
@@ -212,6 +335,14 @@
           // API 실패 시 localStorage에서 로드
           try { items = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch { items = []; }
         }
+        
+        // 기존 어휘들에 기본 카테고리 설정 (category가 없는 경우)
+        items = items.map(item => {
+          if (!item.category) {
+            item.category = 'general';
+          }
+          return item;
+        });
         
         if (prefsResponse.ok) {
           const apiPrefs = await prefsResponse.json();
@@ -373,8 +504,22 @@
     // List filtering helper
     function getFilteredItems() {
       const q = (searchEl.value || '').toLowerCase().trim();
-      if (!q) return [...items];
-      return items.filter(it => it.eng.toLowerCase().includes(q) || it.kor.toLowerCase().includes(q));
+      let filtered = [...items];
+      
+      // 모드별 필터링
+      if (currentMode === 'q3-4') {
+        filtered = filtered.filter(item => item.category === 'q3-4');
+      } else if (currentMode === 'q5-11') {
+        filtered = filtered.filter(item => item.category === 'q5-7' || item.category === 'q11');
+      }
+      // 'all' 모드는 모든 아이템 표시
+      
+      // 검색어 필터링
+      if (q) {
+        filtered = filtered.filter(it => it.eng.toLowerCase().includes(q) || it.kor.toLowerCase().includes(q));
+      }
+      
+      return filtered;
     }
 
     // UI render
@@ -385,11 +530,36 @@
       for (const it of filtered) {
         const card = document.createElement('div');
         card.className = 'card learn';
+        card.style.position = 'relative';
         
         const badge = document.createElement('div');
         badge.className = 'statusBadge';
         badge.textContent = '✓';
         card.appendChild(badge);
+
+        // 카테고리 텍스트 표시 (상단 우측)
+        if (it.category && it.category !== 'general') {
+          const categoryText = document.createElement('div');
+          categoryText.style.position = 'absolute';
+          categoryText.style.top = '12px';
+          categoryText.style.right = '12px';
+          categoryText.style.fontSize = '12px';
+          categoryText.style.fontWeight = '600';
+          categoryText.style.zIndex = '10';
+          
+          if (it.category === 'q3-4') {
+            categoryText.textContent = 'Q.3~4';
+            categoryText.style.color = '#4285F4';
+          } else if (it.category === 'q5-7') {
+            categoryText.textContent = 'Q.5~7';
+            categoryText.style.color = '#4285F4';
+          } else if (it.category === 'q11') {
+            categoryText.textContent = 'Q.11';
+            categoryText.style.color = '#4285F4';
+          }
+          
+          card.appendChild(categoryText);
+        }
 
         const engWrap = document.createElement('div');
         engWrap.className = 'engWords';
@@ -406,6 +576,29 @@
         korP.className = 'kor korCenter';
         korP.textContent = it.kor;
         card.appendChild(korP);
+
+        // 카테고리 텍스트 표시 (하단)
+        if (it.category && it.category !== 'general') {
+          const categoryP = document.createElement('p');
+          categoryP.className = 'small';
+          categoryP.style.textAlign = 'center';
+          categoryP.style.marginTop = '8px';
+          categoryP.style.fontWeight = '600';
+          categoryP.style.fontSize = '13px';
+          
+          if (it.category === 'q3-4') {
+            categoryP.textContent = 'Q.3~4 (사진 설명)';
+            categoryP.style.color = '#4285F4';
+          } else if (it.category === 'q5-7') {
+            categoryP.textContent = 'Q.5~7 (정보 요청)';
+            categoryP.style.color = '#4285F4';
+          } else if (it.category === 'q11') {
+            categoryP.textContent = 'Q.11 (이유 문장 아이디어)';
+            categoryP.style.color = '#4285F4';
+          }
+          
+          card.appendChild(categoryP);
+        }
 
         // 이전 테스트 결과가 있으면 시각적 피드백 표시 (카드 테두리만)
         const savedResult = testResults[it.id];
@@ -461,8 +654,25 @@
           if (newEng === null) return;
           const newKor = prompt('해석을 수정하세요', it.kor);
           if (newKor === null) return;
+          
+          // 카테고리 선택
+          const categories = ['general', 'q3-4', 'q5-7', 'q11'];
+          const categoryNames = ['일반', 'Q.3~4 (사진 설명)', 'Q.5~7 (정보 요청)', 'Q.11 (이유 문장 아이디어)'];
+          const currentCategoryIndex = categories.indexOf(it.category || 'general');
+          
+          const categoryChoice = prompt(
+            `카테고리를 선택하세요:\n1. 일반\n2. Q.3~4 (사진 설명)\n3. Q.5~7 (정보 요청)\n4. Q.11 (이유 문장 아이디어)\n\n현재: ${categoryNames[currentCategoryIndex]}\n\n번호를 입력하세요 (1-4):`,
+            String(currentCategoryIndex + 1)
+          );
+          
+          if (categoryChoice === null) return;
+          
+          const categoryIndex = parseInt(categoryChoice) - 1;
+          const newCategory = categories[categoryIndex] || 'general';
+          
           it.eng = newEng.trim();
           it.kor = newKor.trim();
+          it.category = newCategory;
           save(); render();
         };
 
@@ -526,6 +736,13 @@
     addBtn.onclick = async () => {
       const eng = engInput.value.trim();
       const kor = korInput.value.trim();
+      let category = document.querySelector('.category-btn.active').dataset.category;
+      
+      // q5-11 카테고리인 경우 랜덤하게 q5-7 또는 q11로 설정
+      if (category === 'q5-11') {
+        category = Math.random() < 0.5 ? 'q5-7' : 'q11';
+      }
+      
       if (!eng) { engInput.focus(); return; }
       
       try {
@@ -533,7 +750,7 @@
         const response = await fetch(`${API_BASE_URL}/vocabulary`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ eng, kor })
+          body: JSON.stringify({ eng, kor, category })
         });
         
         if (response.ok) {
@@ -547,7 +764,7 @@
       } catch (error) {
         console.error('API 저장 실패:', error);
         // 오프라인 모드로 localStorage에 저장
-        items.unshift({ id: Date.now(), eng, kor });
+        items.unshift({ id: Date.now(), eng, kor, category });
         engInput.value = ''; korInput.value = '';
         save(); render(); engInput.focus();
       }
@@ -561,6 +778,28 @@
     autoTrans.onchange = savePrefs;
     gapSecEl.onchange = savePrefs;
     searchEl.oninput = render;
+    
+    // Mode selection
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // 모든 모드 버튼에서 active 클래스 제거
+        modeBtns.forEach(b => b.classList.remove('active'));
+        // 클릭된 버튼에 active 클래스 추가
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        render();
+      });
+    });
+    
+    // Category selection
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // 모든 카테고리 버튼에서 active 클래스 제거
+        categoryBtns.forEach(b => b.classList.remove('active'));
+        // 클릭된 버튼에 active 클래스 추가
+        btn.classList.add('active');
+      });
+    });
 
     // Export/Import
     exportBtn.onclick = () => {
